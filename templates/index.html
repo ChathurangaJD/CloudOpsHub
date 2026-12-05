@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudOpsHub | Monitoring Dashboard</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <header>
+        <h1>CloudOpsHub</h1>
+        <p>Infrastructure Monitoring Dashboard</p>
+        <span id="status">Connecting...</span>
+    </header>
+
+    <main>
+        <div class="dashboard">
+
+            <div class="card">
+                <h2>CPU Usage</h2>
+                <div class="value" id="cpu">--%</div>
+                <progress id="cpu-bar" max="100" value="0"></progress>
+            </div>
+
+            <div class="card">
+                <h2>Memory Usage</h2>
+                <div class="value" id="memory">--%</div>
+                <progress id="memory-bar" max="100" value="0"></progress>
+            </div>
+
+            <div class="card">
+                <h2>Disk Usage</h2>
+                <div class="value" id="disk">--%</div>
+                <progress id="disk-bar" max="100" value="0"></progress>
+            </div>
+
+            <div class="card">
+                <h2>System Uptime</h2>
+                <div class="value" id="uptime">--</div>
+            </div>
+
+        </div>
+
+        <section class="system-info">
+            <h2>System Information</h2>
+            <p>Hostname: <span id="hostname">--</span></p>
+            <p>Operating System: <span id="os">--</span></p>
+            <p>Python Version: <span id="python">--</span></p>
+            <p>Last Updated: <span id="updated">--</span></p>
+        </section>
+    </main>
+
+    <footer>
+        CloudOpsHub | Cloud Engineering Portfolio Project
+    </footer>
+
+    <script src="/static/js/dashboard.js"></script>
+
+</body>
+</html>
