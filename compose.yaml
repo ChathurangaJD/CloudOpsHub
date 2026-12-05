@@ -1,0 +1,31 @@
+
+services:
+  cloudopshub:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: cloudopshub:v2.0
+
+    container_name: cloudopshub
+
+    ports:
+      - "127.0.0.1:5000:5000"
+
+    restart: unless-stopped
+
+    environment:
+      - PYTHONUNBUFFERED=1
+
+    networks:
+      - cloudops-network
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  cloudops-network:
+    driver: bridge
