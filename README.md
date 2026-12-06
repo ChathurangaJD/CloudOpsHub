@@ -22,6 +22,14 @@ The platform provides system resource monitoring, automated
 application testing, container image publishing, AWS infrastructure
 configuration, and automated infrastructure security scanning.
 
+## Application Screenshot
+
+![CloudOpsHub Dashboard](docs/images/dashboard.png)
+
+The CloudOpsHub dashboard displays real-time CPU,
+memory, disk usage, uptime, and system information
+from the local containerized runtime environment.
+
 ## Key Features
 
 - CPU, memory, disk, and uptime monitoring
