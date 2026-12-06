@@ -62,3 +62,15 @@ resource "aws_route_table_association" "public_b" {
   subnet_id      = aws_subnet.public_b.id
   route_table_id = aws_route_table.public.id
 }
+
+resource "aws_default_security_group" "restricted" {
+  vpc_id = aws_vpc.main.id
+
+  ingress = []
+  egress  = []
+
+  tags = {
+    Name        = "${var.project_name}-default-restricted"
+    Environment = var.environment
+  }
+}

@@ -12,13 +12,16 @@ resource "aws_security_group" "app" {
     cidr_blocks = [var.allowed_cidr]
   }
 
+
   egress {
-    description = "Outbound internet access"
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
+    description = "HTTPS for updates and container registry"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
+
+
 
   tags = {
     Name        = "${var.project_name}-app-sg"
