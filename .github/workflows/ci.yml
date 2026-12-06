@@ -71,3 +71,36 @@ jobs:
       - name: Cleanup container
         if: always()
         run: docker rm -f cloudopshub-ci || true
+
+  publish:
+    name: Publish Docker Image to GHCR
+    needs: docker
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and publish Docker image
+        run: |
+          IMAGE=ghcr.io/chathurangajd/cloudopshub
+
+          docker build \
+            --label "org.opencontainers.image.source=https://github.com/ChathurangaJD/CloudOpsHub" \
+            -t "$IMAGE:latest" \
+            -t "$IMAGE:${GITHUB_SHA}" .
+
+          docker push "$IMAGE:latest"
+          docker push "$IMAGE:${GITHUB_SHA}"
