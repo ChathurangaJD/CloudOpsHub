@@ -88,6 +88,9 @@ flowchart TD
     M --> N[CloudOpsHub Dashboard]
 ```
 
+For detailed infrastructure diagrams and design decisions,
+see the [Architecture Documentation](docs/ARCHITECTURE.md).
+
 ## Project Structure
 
 ```text
