@@ -13,3 +13,5 @@ __pycache__/
 *.tfplan
 crash.log
 crash.*.log
+!local-cloud/.env.example
+/local-cloud/health-report.json

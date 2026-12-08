@@ -1,12 +1,10 @@
-
 services:
   cloudopshub:
     build:
       context: .
       dockerfile: Dockerfile
 
-    image: cloudopshub:v2.0
-
+    image: cloudopshub:v3.0
     container_name: cloudopshub
 
     ports:
@@ -15,7 +13,38 @@ services:
     restart: unless-stopped
 
     environment:
-      - PYTHONUNBUFFERED=1
+      PYTHONUNBUFFERED: "1"
+      CLOUD_INTEGRATION_ENABLED: "true"
+      LOCAL_CLOUD_ENDPOINT: "http://localstack:4566"
+
+    networks:
+      - cloudops-network
+      - shared-network
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  scheduler:
+    image: cloudopshub:v3.0
+    container_name: cloudopshub-scheduler
+
+    command: ["python", "scheduler.py"]
+
+    restart: unless-stopped
+
+    environment:
+      MONITORING_API_URL: "http://cloudopshub:5000/api/report"
+      MONITORING_INTERVAL: "60"
+
+    depends_on:
+      cloudopshub:
+        condition: service_healthy
+
+    healthcheck:
+      disable: true
 
     networks:
       - cloudops-network
@@ -26,6 +55,37 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  alert-consumer:
+    image: cloudopshub:v3.0
+    container_name: cloudopshub-alert-consumer
+
+    command: ["python", "alert_consumer.py"]
+
+    restart: unless-stopped
+
+    environment:
+      LOCAL_CLOUD_ENDPOINT: "http://localstack:4566"
+
+    depends_on:
+      cloudopshub:
+        condition: service_healthy
+
+    healthcheck:
+      disable: true
+
+    networks:
+      - shared-network
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
 networks:
   cloudops-network:
     driver: bridge
+
+  shared-network:
+    external: true
+    name: cloudopshub-shared

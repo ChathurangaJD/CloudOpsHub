@@ -1,0 +1,26 @@
+services:
+  localstack:
+    image: localstack/localstack:latest
+    container_name: cloudopshub-localstack
+
+    ports:
+      - "127.0.0.1:4566:4566"
+
+    environment:
+      - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN}
+      - DEBUG=0
+      - SERVICES=s3,sqs,sts
+
+    restart: unless-stopped
+
+    networks:
+      - local-cloud-network
+      - shared-network
+
+networks:
+  local-cloud-network:
+    driver: bridge
+
+  shared-network:
+    external: true
+    name: cloudopshub-shared

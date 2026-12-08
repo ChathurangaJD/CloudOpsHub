@@ -1,97 +1,105 @@
+# CloudOpsHub v3.0
 
-# CloudOpsHub
-
-## Cloud Infrastructure Monitoring & DevSecOps Platform
+### Containerized Cloud Monitoring & Event-Driven Alert Processing Platform
 
 ![Application CI](https://github.com/ChathurangaJD/CloudOpsHub/actions/workflows/ci.yml/badge.svg)
 ![Terraform CI](https://github.com/ChathurangaJD/CloudOpsHub/actions/workflows/terraform.yml/badge.svg)
-
 ![Python](https://img.shields.io/badge/Python-3.14-blue)
-![Docker](https://img.shields.io/badge/Docker-Containerized-blue)
-![Terraform](https://img.shields.io/badge/Terraform-IaC-purple)
-![AWS](https://img.shields.io/badge/AWS-Infrastructure-orange)
-![Checkov](https://img.shields.io/badge/Checkov-DevSecOps-green)
+![Docker](https://img.shields.io/badge/Docker-Enabled-blue)
+![Terraform](https://img.shields.io/badge/IaC-Terraform-purple)
+![Tests](https://img.shields.io/badge/Tests-11%20Passed-brightgreen)
+![Version](https://img.shields.io/badge/Version-3.0-blue)
 
 ## Project Overview
 
-CloudOpsHub is a containerized infrastructure monitoring
-application designed to demonstrate practical Cloud Engineering,
-DevOps, Infrastructure as Code, and DevSecOps skills.
+CloudOpsHub is a cloud engineering and DevOps portfolio project demonstrating containerized application deployment, infrastructure automation, system monitoring, cloud storage integration, asynchronous messaging, automated testing and security best practices.
 
-The platform provides system resource monitoring, automated
-application testing, container image publishing, AWS infrastructure
-configuration, and automated infrastructure security scanning.
+The project uses LocalStack to emulate AWS S3 and SQS services locally, enabling hands-on cloud engineering experience without provisioning paid AWS infrastructure.
 
-## Application Screenshot
+## Dashboard
 
-![CloudOpsHub Dashboard](docs/images/dashboard.png)
+![CloudOpsHub Monitoring Dashboard](docs/images/dashboard.png)
 
-The CloudOpsHub dashboard displays real-time CPU,
-memory, disk usage, uptime, and system information
-from the local containerized runtime environment.
+The dashboard displays CPU utilization, memory usage, disk usage, system uptime and system information.
 
 ## Key Features
 
-- CPU, memory, disk, and uptime monitoring
-- System information dashboard
-- REST API endpoints
-- Docker containerization
-- Gunicorn WSGI server
-- Docker Compose orchestration
-- Automated application health checks
-- GitHub Actions CI pipelines
-- GitHub Container Registry integration
-- AWS infrastructure configuration using Terraform
-- Automated infrastructure testing using mock providers
-- Checkov infrastructure security scanning
+- System monitoring dashboard
+- REST API with application health checks
+- Production-oriented Gunicorn application server
+- Non-root Docker containers
+- Multi-container deployment using Docker Compose
+- Automated monitoring reports at approximately 60-second intervals
+- JSON report storage using Amazon S3 emulation
+- CPU and memory threshold-based alert generation
+- Asynchronous message processing using Amazon SQS emulation
+- Independent alert consumer with long polling
+- Infrastructure provisioning using Terraform
+- Automated application testing using Pytest
+- GitHub Actions continuous integration
+- Automated Docker image publishing to GHCR
+- Infrastructure security scanning using Checkov
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    User[User / Browser] --> App[Flask + Gunicorn]
+    Scheduler[Monitoring Scheduler] -->|POST /api/report| App
+    App --> Metrics[System Metrics Collection]
+    App -->|JSON Reports| S3[LocalStack S3]
+    App -->|Threshold Alerts| SQS[LocalStack SQS]
+    SQS --> Consumer[Alert Consumer]
+    Consumer --> Logs[Alert Logs]
+    Consumer --> Delete[Delete Processed Message]
+    Terraform[Terraform IaC] -.-> S3
+    Terraform -.-> SQS
+```
+
+## Docker Deployment Architecture
+
+```mermaid
+flowchart TD
+    Browser[Browser - localhost:5000]
+
+    subgraph Application_Network
+        App[CloudOpsHub v3.0]
+        Scheduler[Scheduler]
+        Scheduler --> App
+    end
+
+    subgraph Shared_Cloud_Network
+        LocalStack[LocalStack]
+        Consumer[Alert Consumer]
+        LocalStack --> Consumer
+    end
+
+    Browser --> App
+    App --> LocalStack
+```
+
+The application container connects to both Docker networks. The scheduler communicates with the application through internal Docker DNS, while the application and alert consumer communicate with LocalStack through the shared cloud network.
 
 ## Technology Stack
 
 | Category | Technologies |
 |---|---|
-| Operating Environment | Kali Linux, WSL 2 |
-| Backend | Python, Flask, psutil |
+| Programming | Python |
+| Backend | Flask, Gunicorn |
 | Frontend | HTML, CSS, JavaScript |
-| Application Server | Gunicorn |
+| Monitoring | Psutil |
 | Containerization | Docker, Docker Compose |
-| Version Control | Git, GitHub |
-| CI Automation | GitHub Actions |
-| Container Registry | GHCR |
 | Infrastructure as Code | Terraform |
-| Cloud Platform | AWS (planned deployment) |
-| Application Testing | Pytest |
-| Infrastructure Testing | Terraform Test |
-| Security Scanning | Checkov |
+| Cloud Simulation | LocalStack |
+| Cloud Services | AWS S3, SQS, STS emulation |
+| AWS SDK | Boto3 |
+| CI Automation | GitHub Actions |
+| Container Registry | GitHub Container Registry |
+| Testing | Pytest, Terraform Test |
+| Security | Checkov, IAM design, non-root containers |
+| Development Environment | Linux, WSL2 |
 
-## Architecture
-
-```mermaid
-flowchart TD
-    A[Developer - Linux WSL] --> B[GitHub Repository]
-
-    B --> C[Application CI]
-    B --> D[Infrastructure CI]
-
-    C --> E[Pytest]
-    E --> F[Docker Build]
-    F --> G[Health Check]
-    G --> H[GitHub Container Registry]
-
-    D --> I[Terraform Validation]
-    I --> J[Mock Infrastructure Tests]
-    J --> K[Checkov Security Scan]
-
-    H -. Planned Deployment .-> L[AWS EC2]
-    K -. Validated Configuration .-> L
-
-    L --> M[Docker Container]
-    M --> N[CloudOpsHub Dashboard]
-```
-
-For detailed infrastructure diagrams and design decisions,
-see the [Architecture Documentation](docs/ARCHITECTURE.md).
-
-## Project Structure
+## Repository Structure
 
 ```text
 CloudOpsHub/
@@ -99,32 +107,34 @@ CloudOpsHub/
 │   └── workflows/
 │       ├── ci.yml
 │       └── terraform.yml
+├── docs/
+│   ├── images/
+│   │   └── dashboard.png
+│   ├── ARCHITECTURE.md
+│   └── LOCAL_CLOUD_SETUP.md
+├── local-cloud/
+│   ├── .env.example
+│   ├── compose.yaml
+│   └── terraform/
+│       ├── providers.tf
+│       ├── main.tf
+│       └── outputs.tf
 ├── static/
-│   ├── css/
-│   └── js/
 ├── templates/
-│   └── index.html
-├── tests/
-│   └── test_app.py
 ├── terraform/
-│   ├── tests/
-│   │   └── infrastructure.tftest.hcl
-│   ├── providers.tf
-│   ├── variables.tf
-│   ├── main.tf
-│   ├── security.tf
-│   ├── ec2.tf
-│   ├── iam.tf
-│   ├── outputs.tf
-│   ├── user_data.sh
-│   └── .terraform.lock.hcl
+├── tests/
+│   ├── test_app.py
+│   └── test_cloud.py
 ├── app.py
+├── cloud_service.py
+├── scheduler.py
+├── alert_consumer.py
+├── verify_cloud_connection.py
+├── verify_cloud_service.py
 ├── Dockerfile
 ├── compose.yaml
 ├── requirements.txt
 ├── requirements-dev.txt
-├── .dockerignore
-├── .gitignore
 ├── SECURITY.md
 └── README.md
 ```
@@ -134,8 +144,10 @@ CloudOpsHub/
 ### Prerequisites
 
 - Git
-- Docker
-- Docker Compose
+- Docker and Docker Compose
+- Terraform
+- AWS CLI
+- LocalStack authentication token
 
 ### Clone the Repository
 
@@ -144,183 +156,208 @@ git clone https://github.com/ChathurangaJD/CloudOpsHub.git
 cd CloudOpsHub
 ```
 
-### Run with Docker Compose
+### Local Cloud Deployment
 
-```bash
-docker compose up -d --build
-```
+Follow the complete [Local Cloud Setup Guide](docs/LOCAL_CLOUD_SETUP.md) to configure LocalStack, provision infrastructure and deploy the application.
 
-Open the application:
+### Access the Application
 
+```text
 http://localhost:5000
-
-### Run from GitHub Container Registry
-
-```bash
-docker pull ghcr.io/chathurangajd/cloudopshub:latest
-
-docker run -d \
-  --name cloudopshub-registry \
-  -p 127.0.0.1:5001:5000 \
-  ghcr.io/chathurangajd/cloudopshub:latest
 ```
 
-Open the application:
+### Verify Application Health
 
-http://localhost:5001
+```bash
+curl http://localhost:5000/health
+```
+
+Expected response:
+
+```json
+{
+  "service": "CloudOpsHub",
+  "status": "healthy"
+}
+```
 
 ## REST API Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | / | Monitoring dashboard |
-| GET | /health | Application health status |
-| GET | /api/system | System information |
-| GET | /api/metrics | Resource utilization metrics |
+| GET | `/` | Monitoring dashboard |
+| GET | `/health` | Application health status |
+| GET | `/api/system` | System information |
+| GET | `/api/metrics` | System resource metrics |
+| POST | `/api/report` | Generate and upload a monitoring report |
 
-Metrics reflect the runtime environment visible to psutil
-and are not necessarily isolated container-level metrics.
+## Automated Monitoring
 
-## Automated Testing
+The scheduler requests monitoring reports at approximately 60-second intervals.
 
-### Application Tests
+Each report contains:
+
+- Service name
+- UTC timestamp
+- Environment
+- CPU utilization
+- Memory utilization
+- Disk utilization
+- System uptime
+
+Reports are stored as JSON objects in the locally provisioned S3 bucket.
+
+```text
+cloudopshub-monitoring-iac
+└── reports/
+    └── YYYY/MM/DD/
+        └── unique-report-id.json
+```
+
+## Event-Driven Alert Processing
+
+The application generates alerts when configured resource utilization thresholds are reached.
+
+| Metric | Alert threshold |
+|---|---:|
+| CPU utilization | 80% |
+| Memory utilization | 80% |
+
+Alert messages are published to the `cloudopshub-alerts-iac` SQS queue.
+
+The independent alert consumer receives messages using long polling, logs the alert details and deletes messages after successful processing.
+
+## Infrastructure as Code
+
+The local Terraform configuration provisions:
+
+- S3 monitoring bucket
+- S3 public access block
+- S3 bucket versioning
+- SQS alert queue with server-side encryption configuration
+
+A separate AWS Terraform configuration demonstrates the design of VPC networking, subnets, EC2 infrastructure, security groups, IAM roles and encrypted EBS storage.
+
+The AWS infrastructure configuration has been validated and tested using Terraform mock providers. It has not been deployed to a live AWS account.
+
+## Continuous Integration
+
+```mermaid
+flowchart LR
+    Push[Git Push] --> Tests[Automated Tests]
+    Tests --> Build[Docker Build]
+    Build --> Health[Container Health Check]
+    Health --> Registry[Publish to GHCR]
+```
+
+The GitHub Actions application workflow automates testing, Docker image building, container health verification and image publishing.
+
+A separate Terraform workflow performs formatting checks, configuration validation, infrastructure tests and Checkov security scanning.
+
+Image publishing is automated; deployment to a live cloud environment is not implemented.
+
+## Testing and Validation
+
+Run the application tests:
 
 ```bash
-python -m venv venv
-source venv/bin/activate
-pip install -r requirements-dev.txt
+python -m pip install -r requirements-dev.txt
 python -m pytest -v
 ```
 
-Verified result: 5 tests passed.
+### Verified Local Results
 
-### Infrastructure Tests
-
-```bash
-cd terraform
-terraform init
-terraform validate
-terraform test
-```
-
-Verified result: 3 tests passed.
-
-Infrastructure tests use mock providers and do not
-provision real AWS resources.
-
-## AWS Infrastructure
-
-Terraform configurations include:
-
-- Virtual Private Cloud (VPC)
-- Two public subnets across availability zones
-- Internet Gateway
-- Route Table
-- Restricted Security Groups
-- EC2 instance
-- IAM Role and Instance Profile
-- Encrypted EBS storage
-- Automated Docker deployment using EC2 user data
-
-AWS infrastructure is configured and validated,
-but has not yet been deployed.
-
-## CI and DevSecOps Pipelines
-
-### Application Pipeline
-
-1. Checkout source code
-2. Install Python dependencies
-3. Run automated application tests
-4. Build Docker image
-5. Verify application health
-6. Publish image to GHCR
-
-### Infrastructure Pipeline
-
-1. Check Terraform formatting
-2. Initialize Terraform providers
-3. Validate infrastructure configuration
-4. Check bootstrap script syntax
-5. Execute mock infrastructure tests
-6. Run Checkov security scanning
-
-## Security Improvements
-
-The initial Checkov scan identified seven failed checks.
-
-| Metric | Result |
+| Validation | Result |
 |---|---|
-| Initial failed checks | 7 |
-| Current failed checks | 3 |
-| Resolved findings | 4 |
-| Reduction in failed checks | 57.1% |
+| Automated application tests | 11 passed |
+| Terraform AWS mock tests | 3 passed |
+| Docker dependency check | Passed |
+| Multi-container deployment | 4 running containers |
+| CPU alert delivery | Passed |
+| Memory alert delivery | Passed |
+| Automated S3 report uploads | Passed |
+| Local Terraform configuration drift | No changes |
+
+### Resource Consumption Snapshot
+
+| Container | CPU | Memory |
+|---|---:|---:|
+| CloudOpsHub | 0.03% | 130.7 MiB |
+| Scheduler | 0.00% | 19.57 MiB |
+| Alert Consumer | 0.00% | 46.4 MiB |
+| LocalStack | 1.11% | 426.5 MiB |
+| Total | 1.14% | 623.17 MiB |
+
+These measurements represent a single light-load local environment snapshot, not a production performance benchmark.
+
+## Security
 
 Implemented security controls include:
 
-- Non-root container execution
-- EBS encryption
-- IMDSv2 enforcement
-- Restricted inbound traffic
-- HTTPS-only outbound security group rules
-- Restricted default VPC security group
-- Least-privilege IAM configuration
-- Automated security scanning
+- Non-root application containers
+- Localhost-only published ports
+- Separate Docker networks
+- Git and Docker build secret exclusions
+- Terraform state and plan file protection
+- S3 public access blocking
+- SQS server-side encryption configuration
+- Encrypted EBS configuration
+- IMDSv2 enforcement in the AWS infrastructure design
+- Infrastructure security scanning using Checkov
 
-See [SECURITY.md](SECURITY.md) for known limitations
-and future remediation plans.
+The initial AWS infrastructure security remediation reduced failed Checkov checks from seven to three. Remaining findings are documented in [SECURITY.md](SECURITY.md).
 
-Checkov currently operates in reporting mode.
-A successful workflow does not imply that every
-security check has passed.
+## Known Limitations
 
-## Project Status
+- AWS services are simulated using LocalStack.
+- LocalStack persistence is disabled.
+- System metrics reflect the resources visible to the application runtime.
+- Alert notifications are currently log-based.
+- Duplicate-message handling and dead-letter queues are not implemented.
+- Worker-specific container health checks are not implemented.
+- Fresh-install deployment verification remains pending.
+- Production authentication, TLS and high availability are not implemented.
 
-- [x] Application development
-- [x] Docker containerization
-- [x] Docker Compose configuration
-- [x] Automated application testing
-- [x] GitHub Actions CI
-- [x] GHCR image publishing
-- [x] Terraform AWS configuration
-- [x] Infrastructure validation
-- [x] Automated infrastructure testing
-- [x] DevSecOps security scanning
-- [x] Initial security remediation
-- [ ] AWS deployment
-- [ ] Private application infrastructure
-- [ ] Application Load Balancer
-- [ ] HTTPS and authentication
-- [ ] CloudWatch detailed monitoring
-- [ ] VPC Flow Logs
-- [ ] High availability
+## Future Improvements
 
-## Cost Management
+- Live AWS deployment
+- Private subnet architecture
+- Application Load Balancer and Auto Scaling
+- Amazon CloudWatch integration
+- Dead-letter queue and idempotent alert processing
+- Persistent local cloud storage
+- Prometheus and Grafana integration
+- Automated deployment and rollback
+- Production authentication and HTTPS
 
-The project follows a budget-conscious development approach.
+## Documentation
 
-All current application testing and infrastructure validation
-have been performed without provisioning AWS resources.
-
-AWS deployment is pending cost and budget approval.
+- [Local Cloud Setup Guide](docs/LOCAL_CLOUD_SETUP.md)
+- [Architecture Documentation](docs/ARCHITECTURE.md)
+- [Security Documentation](SECURITY.md)
 
 ## Learning Outcomes
 
-- Linux system administration
-- Git-based development workflows
-- Containerized application deployment
-- Continuous integration automation
-- Container registry management
-- AWS networking fundamentals
+This project demonstrates practical experience in:
+
+- Cloud infrastructure design
 - Infrastructure as Code
-- Automated infrastructure testing
-- Cloud security and DevSecOps
-- Infrastructure cost awareness
+- Containerization and Docker networking
+- Continuous integration
+- Event-driven architecture
+- Cloud SDK integration
+- Infrastructure security
+- Automated testing
+- System monitoring and troubleshooting
 
 ## Author
 
-Dhanushka Chathuranga
+**Dhanushka Chathuranga Jayasinghe**
 
-Aspiring Cloud Engineer | IT Undergraduate
+Information Technology Student | Aspiring Cloud Engineer
 
 GitHub: https://github.com/ChathurangaJD
+
+---
+
+CloudOpsHub is an educational cloud engineering and DevOps portfolio project.

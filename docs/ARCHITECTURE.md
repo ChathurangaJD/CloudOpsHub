@@ -172,3 +172,58 @@ AWS infrastructure: Configured and validated.
 AWS deployment: Pending budget approval.
 
 Production readiness: Not yet achieved.
+## CloudOpsHub v3.0 — Local Cloud Architecture
+
+The v3.0 implementation extends the original containerized monitoring application with local cloud infrastructure, automated reporting and asynchronous alert processing.
+
+```mermaid
+flowchart TD
+    Browser[User Browser] --> App[Flask / Gunicorn]
+    Scheduler[Scheduler - 60s] --> App
+    App -->|Collect Metrics| Psutil[Psutil]
+    App -->|Store JSON Report| S3[LocalStack S3]
+    App -->|Publish Alert| SQS[LocalStack SQS]
+    SQS --> Consumer[Alert Consumer]
+    Consumer --> Logs[Process and Log]
+    Logs --> Delete[Delete Message]
+    Terraform[Local Terraform] -.-> S3
+    Terraform -.-> SQS
+```
+
+### Runtime Components
+
+| Component | Responsibility |
+|---|---|
+| Application | Dashboard, REST API and metrics collection |
+| Scheduler | Periodic monitoring report requests |
+| LocalStack | Local AWS service emulation |
+| Alert Consumer | Asynchronous message processing |
+| Terraform | Declarative infrastructure provisioning |
+
+### Networking
+
+The application connects to both the application network and the shared cloud network.
+
+The scheduler accesses the application using `http://cloudopshub:5000`.
+
+The application and alert consumer access LocalStack using `http://localstack:4566`.
+
+Published application and LocalStack ports are restricted to the host loopback interface.
+
+### Message Processing
+
+SQS alerts are received using 10-second long polling with a 30-second visibility timeout. Messages are deleted after successful processing.
+
+The current implementation does not guarantee exactly-once processing.
+
+### Infrastructure Lifecycle
+
+Terraform manages four local infrastructure resources. A successful local Terraform plan returned exit code 0, indicating no detected configuration differences.
+
+LocalStack persistence is currently disabled. Infrastructure may need to be recreated using Terraform following a LocalStack restart.
+
+### Deployment Scope
+
+The local architecture has been functionally verified using four running containers, automated S3 uploads and simulated CPU and memory alerts.
+
+The separate AWS architecture described earlier in this document remains a proposed cloud deployment design rather than a live AWS deployment.
